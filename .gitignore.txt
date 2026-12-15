@@ -1,0 +1,27 @@
+# Maven
+target/
+
+# TestNG
+test-output/
+
+# Execution Reports
+reports/
+
+# Logs
+logs/
+*.log
+
+# Screenshots
+screenshots/
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# IntelliJ
+.idea/
+
+# Secrets
+.env
+secrets.properties
