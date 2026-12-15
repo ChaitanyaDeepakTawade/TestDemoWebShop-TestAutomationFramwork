@@ -1,0 +1,18 @@
+2026-12-13 10:49:28 INFO  [main] BaseTest - ========== Test Execution Started ==========
+2026-12-13 10:49:32 INFO  [main] BaseTest - Browser initialized successfully: chrome
+2026-12-13 10:49:32 INFO  [main] BaseTest - Browser initialized successfully
+2026-12-13 10:49:32 INFO  [main] Log - Clicking Login Link
+2026-12-13 10:49:33 INFO  [main] Log - Entering username - MichaelJohnson@gmail.com
+2026-12-13 10:49:33 INFO  [main] Log - Entering password - %1LP#0a$Q22Flo3p
+2026-12-13 10:49:33 INFO  [main] Log - Clicking Login Button
+2026-12-13 10:49:33 INFO  [main] BaseTest - Closing browser
+2026-12-13 10:49:34 INFO  [main] BaseTest - ========== Test Execution Completed ==========
+2026-12-13 10:49:34 INFO  [main] BaseTest - ========== Test Execution Started ==========
+2026-12-13 10:49:37 INFO  [main] BaseTest - Browser initialized successfully: chrome
+2026-12-13 10:49:37 INFO  [main] BaseTest - Browser initialized successfully
+2026-12-13 10:49:37 INFO  [main] Log - Clicking Login Link
+2026-12-13 10:49:37 INFO  [main] Log - Entering username - invalid_user
+2026-12-13 10:49:37 INFO  [main] Log - Entering password - wrong_password
+2026-12-13 10:49:37 INFO  [main] Log - Clicking Login Button
+2026-12-13 10:49:37 INFO  [main] BaseTest - Closing browser
+2026-12-13 10:49:37 INFO  [main] BaseTest - ========== Test Execution Completed ==========

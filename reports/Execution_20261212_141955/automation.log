@@ -1,0 +1,32 @@
+2026-12-12 14:19:55 INFO  [main] BaseTest - ========== Test Execution Started ==========
+2026-12-12 14:19:59 INFO  [main] BaseTest - Browser initialized successfully: chrome
+2026-12-12 14:19:59 INFO  [main] BaseTest - Browser initialized successfully
+2026-12-12 14:19:59 INFO  [main] Log - Entering username - wrong_user
+2026-12-12 14:19:59 INFO  [main] Log - Entering password - wrong_password
+2026-12-12 14:19:59 INFO  [main] Log - Clicking Login Button
+2026-12-12 14:19:59 INFO  [main] BaseTest - Closing browser
+2026-12-12 14:19:59 INFO  [main] BaseTest - ========== Test Execution Completed ==========
+2026-12-12 14:19:59 INFO  [main] BaseTest - ========== Test Execution Started ==========
+2026-12-12 14:20:00 INFO  [main] BaseTest - Browser initialized successfully: chrome
+2026-12-12 14:20:00 INFO  [main] BaseTest - Browser initialized successfully
+2026-12-12 14:20:00 INFO  [main] Log - Entering username - standard_user
+2026-12-12 14:20:00 INFO  [main] Log - Entering password - secret_sauce
+2026-12-12 14:20:00 INFO  [main] Log - Clicking Login Button
+2026-12-12 14:20:01 INFO  [main] BaseTest - Closing browser
+2026-12-12 14:20:01 INFO  [main] BaseTest - ========== Test Execution Completed ==========
+2026-12-12 14:20:01 INFO  [main] BaseTest - ========== Test Execution Started ==========
+2026-12-12 14:20:03 INFO  [main] BaseTest - Browser initialized successfully: chrome
+2026-12-12 14:20:03 INFO  [main] BaseTest - Browser initialized successfully
+2026-12-12 14:20:03 INFO  [main] Log - Entering username - invalid_user
+2026-12-12 14:20:03 INFO  [main] Log - Entering password - wrong_password
+2026-12-12 14:20:03 INFO  [main] Log - Clicking Login Button
+2026-12-12 14:20:03 INFO  [main] BaseTest - Closing browser
+2026-12-12 14:20:03 INFO  [main] BaseTest - ========== Test Execution Completed ==========
+2026-12-12 14:20:03 INFO  [main] BaseTest - ========== Test Execution Started ==========
+2026-12-12 14:20:04 INFO  [main] BaseTest - Browser initialized successfully: chrome
+2026-12-12 14:20:04 INFO  [main] BaseTest - Browser initialized successfully
+2026-12-12 14:20:04 INFO  [main] Log - Entering username - locked_out_user
+2026-12-12 14:20:04 INFO  [main] Log - Entering password - secret_sauce
+2026-12-12 14:20:04 INFO  [main] Log - Clicking Login Button
+2026-12-12 14:20:05 INFO  [main] BaseTest - Closing browser
+2026-12-12 14:20:05 INFO  [main] BaseTest - ========== Test Execution Completed ==========

@@ -1,0 +1,18 @@
+2026-12-14 18:23:10 INFO  [main] BaseTest - ========== Test Execution Started ==========
+2026-12-14 18:23:20 INFO  [main] BaseTest - Browser initialized successfully: chrome
+2026-12-14 18:23:20 INFO  [main] Log - Clicking Login Link
+2026-12-14 18:23:21 INFO  [main] Log - Entering username - MichaelJohnson@gmail.com
+2026-12-14 18:23:21 INFO  [main] Log - Entering password - %1LP#0a$Q22Flo3p
+2026-12-14 18:23:21 INFO  [main] Log - Clicking Login Button
+2026-12-14 18:23:22 INFO  [main] BaseTest - Closing browser
+2026-12-14 18:23:22 INFO  [main] BaseTest - Playwright trace saved: reports\Execution_20261214_182309\Traces\verifyLogin_20261214_182322_trace.zip
+2026-12-14 18:23:23 INFO  [main] BaseTest - ========== Test Execution Completed ==========
+2026-12-14 18:23:23 INFO  [main] BaseTest - ========== Test Execution Started ==========
+2026-12-14 18:23:35 INFO  [main] BaseTest - Browser initialized successfully: chrome
+2026-12-14 18:23:35 INFO  [main] Log - Clicking Login Link
+2026-12-14 18:23:36 INFO  [main] Log - Entering username - invalid_user
+2026-12-14 18:23:36 INFO  [main] Log - Entering password - wrong_password
+2026-12-14 18:23:36 INFO  [main] Log - Clicking Login Button
+2026-12-14 18:23:36 INFO  [main] BaseTest - Closing browser
+2026-12-14 18:23:37 INFO  [main] BaseTest - Playwright trace saved: reports\Execution_20261214_182309\Traces\verifyLogin_20261214_182336_trace.zip
+2026-12-14 18:23:37 INFO  [main] BaseTest - ========== Test Execution Completed ==========
