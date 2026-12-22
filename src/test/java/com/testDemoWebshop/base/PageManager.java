@@ -1,5 +1,6 @@
 package com.testDemoWebshop.base;
 
+import com.testDemoWebshop.driver.DriverManager;
 /**
  * Page Object Manager
  *
@@ -22,10 +23,12 @@ public class PageManager {
 	
 	public final LoginPage login;
 	public final CommanSection commanSection;
-
-    public PageManager(Page page) {
-
+    public final RegisterPage registerPage;
+	
+    public PageManager() {
+        Page page = DriverManager.getPage();
         login = new LoginPage(page);
-        commanSection = new CommanSection(page);
+		commanSection = new CommanSection(page);
+		registerPage = new RegisterPage(page);
   }
 }
