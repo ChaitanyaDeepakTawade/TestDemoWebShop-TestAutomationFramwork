@@ -16,6 +16,7 @@ import org.testng.annotations.AfterMethod;
 import com.testDemoWebshop.config.ConfigReader;
 import com.testDemoWebshop.driver.DriverFactory;
 import com.testDemoWebshop.driver.DriverManager;
+import com.testDemoWebshop.model.TestDataSet;
 import com.testDemoWebshop.reports.ReportManager;
 
 import com.microsoft.playwright.Browser;
@@ -32,122 +33,148 @@ import com.microsoft.playwright.Tracing;
 
 public class BaseTest {
 
-    protected Page page;
-    protected PageManager pages;
-    protected BrowserContext context;
+	protected Page page;
+	protected PageManager pages;
+	protected BrowserContext context;
 
-    private static final Logger log =
-            LogManager.getLogger(BaseTest.class);
+	private static final Logger log = LogManager.getLogger(BaseTest.class);
+	
+	protected boolean requiresAuthentication() {
+	    return true;
+	}
+	
+	@BeforeMethod
+	public void setUp() {
 
-    @BeforeMethod
-    public void setUp() {
+		log.info("========== Test Execution Started ==========");
 
-        log.info("========== Test Execution Started ==========");
+		try {
 
-        try {
+			// Initialize Browser
+			String browser = ConfigReader.getProperty("browser");
+			String headLessMode = ConfigReader.getProperty("headless");
 
-            // Initialize Browser
-            String browser = ConfigReader.getProperty("browser");
-            String headLessMode = ConfigReader.getProperty("headless");
+			DriverManager.setBrowser(DriverFactory.createDriver(browser, headLessMode));
 
-            DriverManager.setBrowser(
-                    DriverFactory.createDriver(browser, headLessMode)
-            );
+			// Create BrowserContext options
+			Browser.NewContextOptions contextOptions =
+			        new Browser.NewContextOptions()
+			                .setViewportSize(null);
 
-            // Create BrowserContext
-            context = DriverManager.getBrowser().newContext(
-                    new Browser.NewContextOptions()
-                            .setViewportSize(null)
-            );
+			// Load saved authentication state
+			if (requiresAuthentication()) {
 
-            DriverManager.setBrowserContext(context);
+			    Path authPath = Paths.get(
+			            "playwright", ".auth", "user.json"
+			    );
 
-            // Start Playwright Tracing
-            context.tracing().start(
-                    new Tracing.StartOptions()
-                            .setScreenshots(true)
-                            .setSnapshots(true)
-                            .setSources(true)
-            );
+			    if (!Files.exists(authPath)) {
+			        throw new IllegalStateException(
+			                "Authentication state not found: " + authPath
+			        );
+			    }
 
-            // Create Page
-            page = context.newPage();
-            DriverManager.setPage(page);
+			    contextOptions.setStorageStatePath(authPath);
 
-            // Navigate to Application
-            page.navigate(ConfigReader.getProperty("url"));
+			    log.info("Saved authentication state loaded");
 
-            // Initialize Page Manager
-            pages = new PageManager(page);
+			} else {
 
-            log.info("Browser initialized successfully: {}", browser);
+			    log.info("Fresh unauthenticated browser context created");
+			}
 
-        } catch (Exception e) {
+			// Create BrowserContext
+			context = DriverManager.getBrowser().newContext(contextOptions);
 
-            log.error("Failed to initialize browser", e);
+			DriverManager.setBrowserContext(context);
+			
+			// Start Playwright Tracing
+			context.tracing()
+					.start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
 
-            DriverFactory.quitDriver();
+			// Create Page
+			page = context.newPage();
 
-            throw e;
-        }
-    }
+			DriverManager.setPage(page);
 
-    @AfterMethod
-    public void tearDown(ITestResult result) throws Exception {
+			// Navigate based on authentication requirement
+			String applicationUrl;
 
-        log.info("Closing browser");
+			if (requiresAuthentication()) {
 
-        String testName = result.getMethod().getMethodName();
+				applicationUrl = ConfigReader.getProperty("url");
 
-        String timestamp = LocalDateTime.now().format(
-                DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
-        );
+			} else {
 
-        try {
+				applicationUrl = ConfigReader.getProperty("url")+"login";
 
-            if (context != null) {
+			}
 
-                // Create Trace Folder
-                Path traceFolder = Paths.get(
-                        ReportManager.getExecutionFolder(),
-                        "Traces"
-                );
+			page.navigate(applicationUrl);
 
-                Files.createDirectories(traceFolder);
+			// Initialize Page Manager
+			pages = new PageManager();
 
-                // Generate Unique Trace File
-                Path tracePath = traceFolder.resolve(
-                        testName + "_" + timestamp + "_trace.zip"
-                );
+			DriverManager.getMyTestData().setBaseUrl(ConfigReader.getProperty("url"));
+			
+			log.info("Browser initialized successfully: {}", browser);
 
-                // Stop Tracing and Save ZIP
-                context.tracing().stop(
-                        new Tracing.StopOptions()
-                                .setPath(tracePath)
-                );
+		} catch (Exception e) {
 
-                log.info("Playwright trace saved: {}", tracePath);
-            }
+			log.error("Failed to initialize browser", e);
 
-        } catch (Exception e) {
+			DriverFactory.quitDriver();
 
-            log.error("Error while saving Playwright trace", e);
+			throw e;
+		}
+	}
 
-            throw e;
+	@AfterMethod
+	public void tearDown(ITestResult result) throws Exception {
 
-        } finally {
+		log.info("Closing browser");
 
-            // Always Close Browser
-            try {
-                DriverFactory.quitDriver();
-            } finally {
+		String testName = result.getMethod().getMethodName();
 
-                page = null;
-                pages = null;
-                context = null;
+		String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
 
-                log.info("========== Test Execution Completed ==========");
-            }
-        }
-    }
+		try {
+
+			if (context != null) {
+
+				// Create Trace Folder
+				Path traceFolder = Paths.get(ReportManager.getExecutionFolder(), "Traces");
+
+				Files.createDirectories(traceFolder);
+
+				// Generate Unique Trace File
+				Path tracePath = traceFolder.resolve(testName + "_" + timestamp + "_trace.zip");
+
+				// Stop Tracing and Save ZIP
+				context.tracing().stop(new Tracing.StopOptions().setPath(tracePath));
+
+				log.info("Playwright trace saved: {}", tracePath);
+			}
+
+		} catch (Exception e) {
+
+			log.error("Error while saving Playwright trace", e);
+
+			throw e;
+
+		} finally {
+
+			// Always Close Browser
+			try {
+				DriverFactory.quitDriver();
+			} finally {
+
+				page = null;
+				pages = null;
+				context = null;
+
+				log.info("========== Test Execution Completed ==========");
+			}
+		}
+	}
 }

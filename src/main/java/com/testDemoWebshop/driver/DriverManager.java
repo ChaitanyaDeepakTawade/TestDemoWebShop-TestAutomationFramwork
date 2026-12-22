@@ -6,6 +6,7 @@ package com.testDemoWebshop.driver;
  */
 
 import com.microsoft.playwright.*;
+import com.testDemoWebshop.model.*;
 
 public class DriverManager {
 
@@ -21,7 +22,19 @@ public class DriverManager {
     private static final ThreadLocal<Page> page =
             new ThreadLocal<>();
 
-    public static void setPlaywright(Playwright playwrightInstance) {
+    private static final ThreadLocal<TestDataSet> myTestData =
+            ThreadLocal.withInitial(TestDataSet::new);
+    
+    public static TestDataSet getMyTestData() {
+        return myTestData.get();
+    }
+
+    public static void setMyTestData(TestDataSet data) {
+        myTestData.set(data);
+    }
+
+
+	public static void setPlaywright(Playwright playwrightInstance) {
         playwright.set(playwrightInstance);
     }
 
@@ -58,5 +71,7 @@ public class DriverManager {
         browserContext.remove();
         browser.remove();
         playwright.remove();
+        myTestData.remove();
+
     }
 }

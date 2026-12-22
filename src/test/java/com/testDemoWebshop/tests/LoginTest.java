@@ -12,13 +12,17 @@ import com.testDemoWebshop.base.BaseTest;
 import com.testDemoWebshop.dataProvider.*;
 
 public class LoginTest extends BaseTest {
+	@Override
+	protected boolean requiresAuthentication() {
+		return false;
+	}
 
-	    @Test(dataProvider = "loginData" , dataProviderClass = TestDataProvider.class)
-	    public void verifyLogin(String username, String password) {
- 
-		 pages.commanSection.clickLogin();
-		 pages.login.login(username, password);
+	@Test(dataProvider = "loginData", dataProviderClass = TestDataProvider.class)
+	public void verifyLogin(String username, String password) {
 
-	    }
-	 
+		pages.commanSection.clickLogin();
+		pages.login.login(username, password);
+
+	}
+
 }

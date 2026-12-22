@@ -13,6 +13,18 @@
           <include name="tearDown"/>
         </methods>
       </class> <!-- com.testDemoWebshop.tests.LoginTest -->
+      <class name="com.testDemoWebshop.tests.RegisterationTest">
+        <methods>
+          <include name="setUp"/>
+          <include name="tearDown"/>
+          <include name="verifyUserIsAbleToRegisterSucussfully"/>
+        </methods>
+      </class> <!-- com.testDemoWebshop.tests.RegisterationTest -->
+      <class name="com.testDemoWebshop.base.AuthSetup">
+        <methods>
+          <include name="setupAuthentication"/>
+        </methods>
+      </class> <!-- com.testDemoWebshop.base.AuthSetup -->
     </classes>
   </test> <!-- Test(failed) -->
 </suite> <!-- Failed suite [Suite] -->

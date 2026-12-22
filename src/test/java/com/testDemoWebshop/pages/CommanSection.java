@@ -21,6 +21,7 @@ public class CommanSection extends BasePage{
 		private final Locator DIGITAL_DOWNLOADS_MENU;
 		private final Locator JEWELRY_MENU;
 		private final Locator GIFT_CARDS_MENU;
+		private final Locator LOGOUT;
 	 
 	public CommanSection(Page page) {
 		super(page);
@@ -41,6 +42,8 @@ public class CommanSection extends BasePage{
 		DIGITAL_DOWNLOADS_MENU = page.locator(".top-menu a[href='/digital-downloads']");
 		JEWELRY_MENU = page.locator(".top-menu a[href='/jewelry']");
 		GIFT_CARDS_MENU = page.locator(".top-menu a[href='/gift-cards']");
+		LOGOUT = page.locator(".ico-logout");
+		
 	}
 	
 
@@ -132,5 +135,18 @@ public class CommanSection extends BasePage{
                        .getByText("Welcome to our store")
                        .isVisible();
         }
+        
+        public void clickLogout() {
+
+            Log.info("Clicking Logout Link");
+            elements.click(LOGOUT);
+        }
+        
+        public String currentPageUrl() {
+        	Log.info("Checking Curent Page Url");
+        	return page.url();
+        	
+        }
+
 }
 
