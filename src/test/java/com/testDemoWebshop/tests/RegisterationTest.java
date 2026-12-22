@@ -21,7 +21,7 @@ public class RegisterationTest extends BaseTest {
 		pages.commanSection.clickRegister();
 
 		AssertUtils.assertEquals(pages.commanSection.getCurrentUrl(),DriverManager.getMyTestData().getBaseUrl() + "register", "Verification of Registation Page is Open");
-
+		
 		String password = RandomDataCreator.getPassword(8);
 		pages.registerPage.register(Gender.MALE.displayName(), RandomDataCreator.getRandomFirstName(),
 				RandomDataCreator.getRandomLastName(), RandomDataCreator.getMailId("pmail.com"),
