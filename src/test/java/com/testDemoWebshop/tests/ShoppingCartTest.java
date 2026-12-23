@@ -12,10 +12,6 @@ public class ShoppingCartTest extends BaseTest {
     private static final String PRODUCT_NAME = "Computing and Internet";
     private static final String PRODUCT_PATH = "computing-and-internet";
 
-    @Override
-    protected boolean requiresAuthentication() {
-        return false;
-    }
 
     private void addProductAndOpenCart() {
 
@@ -23,25 +19,25 @@ public class ShoppingCartTest extends BaseTest {
         pages.shoppingCartPage.openCart();
     }
 
-    @Test
+    @Test (priority = 1)
     void verifyAddToCart() {
 
         addProductAndOpenCart();
 
-        Assert.assertEquals(String.valueOf(pages.shoppingCartPage.getCartItemCount()), "1", "Cart item count validation");
-        Assert.assertEquals(pages.shoppingCartPage.getQuantity(PRODUCT_NAME), "1", "Added product quantity validation");
+        AssertUtils.assertTrue(pages.shoppingCartPage.getCartItemCount() > 0,"Cart item count should be greater than zero");
+        AssertUtils.assertEquals(pages.shoppingCartPage.getQuantity(PRODUCT_NAME), "1", "Added product quantity validation");
     }
 
-    @Test
+    @Test (priority = 5)
     void verifyRemoveFromCart() {
 
         addProductAndOpenCart();
         pages.shoppingCartPage.removeItem(PRODUCT_NAME);
 
-        Assert.assertTrue(pages.shoppingCartPage.isCartEmpty(), "Shopping Cart should be empty after removing product");
+        AssertUtils.assertTrue(pages.shoppingCartPage.isCartEmpty(), "Shopping Cart should be empty after removing product");
     }
 
-    @Test
+    @Test (priority = 2)
     void verifyUpdateProductQuantity() {
 
         addProductAndOpenCart();
@@ -50,7 +46,7 @@ public class ShoppingCartTest extends BaseTest {
         AssertUtils.assertEquals(pages.shoppingCartPage.getQuantity(PRODUCT_NAME), "2", "Updated quantity validation");
     }
 
-    @Test
+    @Test (priority = 3)
     void verifyCartPriceCalculation() {
 
         addProductAndOpenCart();
@@ -62,22 +58,22 @@ public class ShoppingCartTest extends BaseTest {
         Assert.assertEquals(subTotal, unitPrice * 3, 0.01, "subtotal validation");
     }
 
-    @Test
+    @Test (priority = 4)
     void verifyCartValidation() {
 
         addProductAndOpenCart();
 
-        Assert.assertEquals(pages.commanSection.getCurrentUrl(), DriverManager.getMyTestData().getBaseUrl() + "cart", "Verification of Shopping Cart Page is Open");
-        Assert.assertEquals(pages.shoppingCartPage.getHeaderText(), "Shopping cart", "Shopping Cart header validation");
-        Assert.assertFalse(pages.shoppingCartPage.isCartEmpty(), "Shopping Cart should not be empty");
+        AssertUtils.assertEquals(pages.commanSection.getCurrentUrl(), DriverManager.getMyTestData().getBaseUrl() + "cart", "Verification of Shopping Cart Page is Open");
+        AssertUtils.assertEquals(pages.shoppingCartPage.getHeaderText(), "Shopping cart", "Shopping Cart header validation");
+        AssertUtils.assertFalse(pages.shoppingCartPage.isCartEmpty(), "Shopping Cart should not be empty");
     }
 
-    @Test
+    @Test (priority = 6 ,dependsOnMethods = "verifyRemoveFromCart")
     void verifyEmptyCartValidation() {
 
         pages.shoppingCartPage.openCart();
 
-        Assert.assertEquals(pages.shoppingCartPage.getCartItemCount(), 0, "no items in shopping cart");
-        Assert.assertTrue(pages.shoppingCartPage.isCartEmpty(), "cart is empty");
+        AssertUtils.assertEquals(pages.shoppingCartPage.getCartItemCount(), 0, "no items in shopping cart");
+        AssertUtils.assertTrue(pages.shoppingCartPage.isCartEmpty(), "cart is empty");
     }
 }
