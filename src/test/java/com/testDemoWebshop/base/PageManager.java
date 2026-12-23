@@ -20,15 +20,17 @@ import com.testDemoWebshop.pages.*;
 import com.microsoft.playwright.Page;
 
 public class PageManager {
-	
-	public final LoginPage login;
-	public final CommanSection commanSection;
+
+    public final LoginPage login;
+    public final CommanSection commanSection;
     public final RegisterPage registerPage;
-	
+    public final ShoppingCartPage shoppingCartPage;
+
     public PageManager() {
         Page page = DriverManager.getPage();
         login = new LoginPage(page);
-		commanSection = new CommanSection(page);
-		registerPage = new RegisterPage(page);
-  }
+        commanSection = new CommanSection(page);
+        registerPage = new RegisterPage(page);
+        shoppingCartPage = new ShoppingCartPage(page);
+    }
 }
