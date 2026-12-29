@@ -1,6 +1,5 @@
 package com.testDemoWebshop.tests;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.testDemoWebshop.base.BaseTest;
@@ -8,6 +7,12 @@ import com.testDemoWebshop.driver.DriverManager;
 import com.testDemoWebshop.utils.AssertUtils;
 
 public class ShoppingCartTest extends BaseTest {
+
+    // This class changes account data, so it runs with its own new user
+    @Override
+    protected boolean usesOwnUser() {
+        return true;
+    }
 
     private static final String PRODUCT_NAME = "Computing and Internet";
     private static final String PRODUCT_PATH = "computing-and-internet";
@@ -55,7 +60,7 @@ public class ShoppingCartTest extends BaseTest {
         double unitPrice = Double.parseDouble(pages.shoppingCartPage.getUnitPrice(PRODUCT_NAME).trim());
         double subTotal = Double.parseDouble(pages.shoppingCartPage.getSubTotal(PRODUCT_NAME).trim());
 
-        Assert.assertEquals(subTotal, unitPrice * 3, 0.01, "subtotal validation");
+        AssertUtils.assertEquals(subTotal, unitPrice * 3, 0.01, "Subtotal validation");
     }
 
     @Test (priority = 4)

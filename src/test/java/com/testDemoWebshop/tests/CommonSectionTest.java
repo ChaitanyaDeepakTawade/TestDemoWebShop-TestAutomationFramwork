@@ -6,7 +6,7 @@ package com.testDemoWebshop.tests;
  * */
 import com.testDemoWebshop.base.BaseTest;
 import com.testDemoWebshop.pages.CommanSection;
-import org.testng.Assert;
+import com.testDemoWebshop.utils.AssertUtils;
 import org.testng.annotations.Test;
 
 public class CommonSectionTest extends BaseTest {
@@ -15,11 +15,11 @@ public class CommonSectionTest extends BaseTest {
     @Test(priority = 1)
     public void verifyValidProductSearch() {
         CommanSection commanSection = new CommanSection(page);
-        Assert.assertTrue(commanSection.isSearchBoxVisible(), "Search box should be visible");
+        AssertUtils.assertTrue(commanSection.isSearchBoxVisible(), "Search box should be visible");
 
         commanSection.searchProduct("Book");
-        Assert.assertTrue(page.url().contains("/search"), "Did not navigate to search results page");
-        Assert.assertTrue(page.locator(".product-item").count() > 0, "Expected search results for 'Book'");
+        AssertUtils.assertTrue(page.url().contains("/search"), "Search results page is open");
+        AssertUtils.assertTrue(page.locator(".product-item").count() > 0, "Search results are shown for 'Book'");
     }
 
     // 2. Product Search: Invalid product (no results)
@@ -28,11 +28,11 @@ public class CommonSectionTest extends BaseTest {
         CommanSection commanSection = new CommanSection(page);
 
         commanSection.searchProduct("xyznonexistentproduct999");
-        Assert.assertTrue(page.url().contains("/search"), "Did not navigate to search results page");
-        Assert.assertTrue(page.locator(".search-results")
+        AssertUtils.assertTrue(page.url().contains("/search"), "Search results page is open");
+        AssertUtils.assertTrue(page.locator(".search-results")
                         .getByText("No products were found")
                         .isVisible(),
-                "Expected 'No products were found' message");
+                "'No products were found' message is shown");
     }
 
     // 3. Header Menu Navigation
@@ -41,19 +41,19 @@ public class CommonSectionTest extends BaseTest {
         CommanSection commanSection = new CommanSection(page);
 
         commanSection.clickBooks();
-        Assert.assertTrue(page.url().contains("/books"), "Did not navigate to Books");
+        AssertUtils.assertTrue(page.url().contains("/books"), "Books page is open");
 
         commanSection.clickComputers();
-        Assert.assertTrue(page.url().contains("/computers"), "Did not navigate to Computers");
+        AssertUtils.assertTrue(page.url().contains("/computers"), "Computers page is open");
 
         commanSection.clickElectronics();
-        Assert.assertTrue(page.url().contains("/electronics"), "Did not navigate to Electronics");
+        AssertUtils.assertTrue(page.url().contains("/electronics"), "Electronics page is open");
 
         commanSection.clickApparelAndShoes();
-        Assert.assertTrue(page.url().contains("/apparel-shoes"), "Did not navigate to Apparel & Shoes");
+        AssertUtils.assertTrue(page.url().contains("/apparel-shoes"), "Apparel & Shoes page is open");
 
         commanSection.clickJewelry();
-        Assert.assertTrue(page.url().contains("/jewelry"), "Did not navigate to Jewelry");
+        AssertUtils.assertTrue(page.url().contains("/jewelry"), "Jewelry page is open");
     }
 
     // 4. Side Menu Visibility & Category/Manufacturer Click
@@ -63,15 +63,15 @@ public class CommonSectionTest extends BaseTest {
 
         // Open Books first so the 2-column (.side-2) sidebar is displayed
         commanSection.clickBooks();
-        Assert.assertTrue(commanSection.isSideCategoryMenuVisible(), "Side Categories menu should be visible");
-        Assert.assertTrue(commanSection.isSideManufacturerMenuVisible(), "Side Manufacturers menu should be visible");
-        Assert.assertTrue(commanSection.isSideNewsletterVisible(), "Side Newsletter block should be visible");
+        AssertUtils.assertTrue(commanSection.isSideCategoryMenuVisible(), "Side Categories menu should be visible");
+        AssertUtils.assertTrue(commanSection.isSideManufacturerMenuVisible(), "Side Manufacturers menu should be visible");
+        AssertUtils.assertTrue(commanSection.isSideNewsletterVisible(), "Side Newsletter block should be visible");
 
         commanSection.clickSideCategory("Computers");
-        Assert.assertTrue(page.url().contains("/computers"), "Side menu Computers link did not navigate to /computers");
+        AssertUtils.assertTrue(page.url().contains("/computers"), "Side menu Computers link opens /computers");
 
         commanSection.clickSideManufacturer("Tricentis");
-        Assert.assertTrue(page.url().contains("/tricentis"), "Side menu Tricentis link did not navigate to /tricentis");
+        AssertUtils.assertTrue(page.url().contains("/tricentis"), "Side menu Tricentis link opens /tricentis");
     }
 
     // 5. Footer Section Visibility & Links
@@ -79,12 +79,12 @@ public class CommonSectionTest extends BaseTest {
     public void verifyFooterSectionLinks() {
         CommanSection commanSection = new CommanSection(page);
 
-        Assert.assertTrue(commanSection.areAllFooterColumnsVisible(), "All 4 footer columns should be visible");
+        AssertUtils.assertTrue(commanSection.areAllFooterColumnsVisible(), "All 4 footer columns should be visible");
 
         commanSection.clickFooterLink("Sitemap");
-        Assert.assertTrue(page.url().contains("/sitemap"), "Footer Sitemap link did not navigate to /sitemap");
+        AssertUtils.assertTrue(page.url().contains("/sitemap"), "Footer Sitemap link opens /sitemap");
 
         commanSection.clickFooterLink("Contact us");
-        Assert.assertTrue(page.url().contains("/contactus"), "Footer Contact us link did not navigate to /contactus");
+        AssertUtils.assertTrue(page.url().contains("/contactus"), "Footer Contact us link opens /contactus");
     }
 }

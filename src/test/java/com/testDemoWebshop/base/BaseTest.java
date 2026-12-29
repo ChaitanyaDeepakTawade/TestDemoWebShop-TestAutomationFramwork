@@ -6,18 +6,23 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.testng.ITestResult;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.AfterMethod;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 
 import com.testDemoWebshop.config.ConfigReader;
 import com.testDemoWebshop.driver.DriverFactory;
 import com.testDemoWebshop.driver.DriverManager;
-import com.testDemoWebshop.model.TestDataSet;
+import com.testDemoWebshop.pages.RegisterPage;
 import com.testDemoWebshop.reports.ReportManager;
+import com.testDemoWebshop.utils.RandomDataCreator;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
@@ -31,30 +36,53 @@ import com.microsoft.playwright.Tracing;
  * @createdDate 07 Dec 2026
  */
 
-public class BaseTest {
+public class BaseTest extends AuthSetup {
 
 	protected Page page;
 	protected PageManager pages;
 	protected BrowserContext context;
 
 	private static final Logger log = LogManager.getLogger(BaseTest.class);
+
+	// Browser of the current test, from testng.xml or config.properties
+	private String browserName;
+
+	// Saved login of each test class and browser that uses its own user (created once per run)
+	private static final Map<String, Path> CLASS_USER_AUTH = new ConcurrentHashMap<>();
 	
 	protected boolean requiresAuthentication() {
 	    return true;
 	}
+
+	/**
+	 * Return true in test classes that change account data (cart, wishlist, orders).
+	 * The class then gets its own new user, so parallel classes do not affect each other.
+	 */
+	protected boolean usesOwnUser() {
+	    return false;
+	}
+
+	protected void navigate(String url) {
+	    page.navigate(url);
+	}
 	
+	/**
+	 * Browser comes from the "browser" parameter in testng.xml. When a single class is
+	 * run without testng.xml, the browser in config.properties is used.
+	 */
+	@Parameters("browser")
 	@BeforeMethod
-	public void setUp() {
+	public void setUp(@Optional("") String browser) {
 
 		log.info("========== Test Execution Started ==========");
 
 		try {
 
 			// Initialize Browser
-			String browser = ConfigReader.getProperty("browser");
+			browserName = browser.isBlank() ? ConfigReader.getProperty("browser") : browser;
 			String headLessMode = ConfigReader.getProperty("headless");
 
-			DriverManager.setBrowser(DriverFactory.createDriver(browser, headLessMode));
+			DriverManager.setBrowser(DriverFactory.createDriver(browserName, headLessMode));
 
 			// Create BrowserContext options
 			Browser.NewContextOptions contextOptions =
@@ -64,9 +92,9 @@ public class BaseTest {
 			// Load saved authentication state
 			if (requiresAuthentication()) {
 
-			    Path authPath = Paths.get(
-			            "playwright", ".auth", "user.json"
-			    );
+			    Path authPath = usesOwnUser()
+			            ? getClassUserAuth()
+			            : Paths.get("playwright", ".auth", "user.json");
 
 			    if (!Files.exists(authPath)) {
 			        throw new IllegalStateException(
@@ -117,7 +145,7 @@ public class BaseTest {
 
 			DriverManager.getMyTestData().setBaseUrl(ConfigReader.getProperty("url"));
 			
-			log.info("Browser initialized successfully: {}", browser);
+			log.info("Browser initialized successfully: {}", browserName);
 
 		} catch (Exception e) {
 
@@ -129,7 +157,47 @@ public class BaseTest {
 		}
 	}
 
-	@AfterMethod
+	/** Registers a new user on first use in a test class and browser and returns its saved login. */
+	private Path getClassUserAuth() {
+
+		String userKey = getClass().getSimpleName() + "_" + browserName;
+
+		Path savedAuth = CLASS_USER_AUTH.get(userKey);
+
+		if (savedAuth != null) {
+			return savedAuth;
+		}
+
+		Path authPath = Paths.get("playwright", ".auth", userKey + ".json");
+
+		String email = "auto" + System.nanoTime() + RandomDataCreator.getNumber(4) + "@example.com";
+		String password = RandomDataCreator.getPassword(8);
+
+		try (BrowserContext registerContext = DriverManager.getBrowser().newContext()) {
+
+			Page registrationPage = registerContext.newPage();
+			registrationPage.navigate(ConfigReader.getProperty("url") + "register");
+
+			RegisterPage registerPage = new RegisterPage(registrationPage);
+			registerPage.register("Male", "Auto", "User", email, password, password);
+
+			String message = registerPage.getRegistrationSuccessMessage();
+
+			if (!message.contains("Your registration completed")) {
+				throw new IllegalStateException("User registration failed: " + message);
+			}
+
+			// Registration also logs the user in, so this saves a logged-in state
+			registerContext.storageState(new BrowserContext.StorageStateOptions().setPath(authPath));
+		}
+
+		CLASS_USER_AUTH.put(userKey, authPath);
+		log.info("New user registered for {}: {}", userKey, email);
+
+		return authPath;
+	}
+
+	@AfterMethod(alwaysRun = true)
 	public void tearDown(ITestResult result) throws Exception {
 
 		log.info("Closing browser");
@@ -148,7 +216,7 @@ public class BaseTest {
 				Files.createDirectories(traceFolder);
 
 				// Generate Unique Trace File
-				Path tracePath = traceFolder.resolve(testName + "_" + timestamp + "_trace.zip");
+				Path tracePath = traceFolder.resolve(testName + "_" + browserName + "_" + timestamp + "_trace.zip");
 
 				// Stop Tracing and Save ZIP
 				context.tracing().stop(new Tracing.StopOptions().setPath(tracePath));

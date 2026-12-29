@@ -1,6 +1,5 @@
 package com.testDemoWebshop.tests;
 
-import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -8,6 +7,7 @@ import com.testDemoWebshop.base.BaseTest;
 import com.testDemoWebshop.pages.CustomerInfoPage;
 import com.testDemoWebshop.pages.RegisterPage;
 import com.testDemoWebshop.model.Enumerations.*;
+import com.testDemoWebshop.utils.AssertUtils;
 
 public class CustomerInfoTest extends BaseTest {
 
@@ -40,11 +40,11 @@ public class CustomerInfoTest extends BaseTest {
 
     @Test(priority = 1)
     public void verifyRegisteredDetailsAreDisplayed() {
-        Assert.assertEquals(customerInfo.getHeaderText().trim(), "My account - Customer info");
-        Assert.assertTrue(customerInfo.isMaleSelected());
-        Assert.assertEquals(customerInfo.getFirstName(), "Michael");
-        Assert.assertEquals(customerInfo.getLastName(), "Johnson");
-        Assert.assertEquals(customerInfo.getEmail(), email);
+        AssertUtils.assertEquals(customerInfo.getHeaderText().trim(), "My account - Customer info", "Customer info page header");
+        AssertUtils.assertTrue(customerInfo.isMaleSelected(), "Male gender is selected");
+        AssertUtils.assertEquals(customerInfo.getFirstName(), "Michael", "Registered first name");
+        AssertUtils.assertEquals(customerInfo.getLastName(), "Johnson", "Registered last name");
+        AssertUtils.assertEquals(customerInfo.getEmail(), email, "Registered email");
     }
 
     @Test(priority = 2)
@@ -55,38 +55,38 @@ public class CustomerInfoTest extends BaseTest {
 
         navigate(BASE_URL + "/customer/info");
 
-        Assert.assertTrue(customerInfo.isFemaleSelected());
-        Assert.assertEquals(customerInfo.getFirstName(), "Emma");
-        Assert.assertEquals(customerInfo.getLastName(), "Watson");
-        Assert.assertEquals(customerInfo.getEmail(), newEmail);
+        AssertUtils.assertTrue(customerInfo.isFemaleSelected(), "Female gender is selected after update");
+        AssertUtils.assertEquals(customerInfo.getFirstName(), "Emma", "Updated first name");
+        AssertUtils.assertEquals(customerInfo.getLastName(), "Watson", "Updated last name");
+        AssertUtils.assertEquals(customerInfo.getEmail(), newEmail, "Updated email");
     }
 
     @Test(priority = 3)
     public void verifyFirstNameIsRequired() {
         customerInfo.enterFirstName("");
         customerInfo.clickSave();
-        Assert.assertEquals(customerInfo.getFirstNameError().trim(), "First name is required.");
+        AssertUtils.assertEquals(customerInfo.getFirstNameError().trim(), "First name is required.", "First name required error");
     }
 
     @Test(priority = 4)
     public void verifyLastNameIsRequired() {
         customerInfo.enterLastName("");
         customerInfo.clickSave();
-        Assert.assertEquals(customerInfo.getLastNameError().trim(), "Last name is required.");
+        AssertUtils.assertEquals(customerInfo.getLastNameError().trim(), "Last name is required.", "Last name required error");
     }
 
     @Test(priority = 5)
     public void verifyEmailIsRequired() {
         customerInfo.enterEmail("");
         customerInfo.clickSave();
-        Assert.assertEquals(customerInfo.getEmailError().trim(), "Email is required.");
+        AssertUtils.assertEquals(customerInfo.getEmailError().trim(), "Email is required.", "Email required error");
     }
 
     @Test(priority = 6)
     public void verifyInvalidEmailIsRejected() {
         customerInfo.enterEmail("invalid-email");
         customerInfo.clickSave();
-        Assert.assertEquals(customerInfo.getEmailError().trim(), "Wrong email");
+        AssertUtils.assertEquals(customerInfo.getEmailError().trim(), "Wrong email", "Invalid email error");
     }
 
     private String uniqueEmail() {
