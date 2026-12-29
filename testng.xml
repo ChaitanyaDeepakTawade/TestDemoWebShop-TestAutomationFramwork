@@ -8,7 +8,7 @@
     </listeners>
 
     <!-- Cross browser: all tests run in Chrome first, then in Edge -->
-    <test name="WebShop Tests - Chrome" thread-count="5" parallel="classes" verbose="1">
+    <test name="WebShop Tests - Chrome" thread-count="1" parallel="false">
 
         <parameter name="browser" value="chrome"/>
 
@@ -18,7 +18,7 @@
 
     </test>
 
-    <test name="WebShop Tests - Edge" thread-count="5" parallel="classes" verbose="1">
+    <test name="WebShop Tests - Edge" thread-count="1" parallel="false">
 
         <parameter name="browser" value="edge"/>
 
