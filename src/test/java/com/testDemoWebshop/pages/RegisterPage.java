@@ -96,14 +96,14 @@ public class RegisterPage extends BasePage {
     // Password Details
     public void enterPassword(String value) {
 
-        Log.info("Entering Password : "+value);
+        Log.info("Entering Password");
         elements.enterText(PASSWORD_TEXTBOX, value);
         DriverManager.getMyTestData().setPassword(value);
     }
 
     public void enterConfirmPassword(String value) {
 
-        Log.info("Entering Confirm Password : "+value);
+        Log.info("Entering Confirm Password");
         elements.enterText(CONFIRM_PASSWORD_TEXTBOX, value);
     }
 

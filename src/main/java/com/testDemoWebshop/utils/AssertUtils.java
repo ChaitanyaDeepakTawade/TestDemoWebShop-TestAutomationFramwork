@@ -31,6 +31,22 @@ public final class AssertUtils {
         }
     }
 
+    // Decimal Equality (prices): allows a small difference between the values
+    public static void assertEquals(
+            double actual, double expected, double delta, String message) {
+
+        try {
+            Assert.assertEquals(actual, expected, delta, message);
+            Log.info("PASS: " + message);
+
+        } catch (AssertionError e) {
+            Log.error("FAIL: " + message
+                    + " | Expected: " + expected
+                    + " | Actual: " + actual);
+            throw e;
+        }
+    }
+
     // True Assertion
     public static void assertTrue(boolean condition, String message) {
 

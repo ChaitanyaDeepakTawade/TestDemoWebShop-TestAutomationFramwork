@@ -1,6 +1,5 @@
 package com.testDemoWebshop.tests;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.testDemoWebshop.base.BaseTest;

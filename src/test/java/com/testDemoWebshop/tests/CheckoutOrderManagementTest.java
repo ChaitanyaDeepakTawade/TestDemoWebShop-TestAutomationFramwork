@@ -7,26 +7,32 @@ import com.microsoft.playwright.options.WaitForSelectorState;
 import com.testDemoWebshop.base.BaseTest;
 import com.testDemoWebshop.driver.DriverManager;
 import com.testDemoWebshop.pages.CheckoutOrderManagement;
-import org.testng.Assert;
+import com.testDemoWebshop.utils.AssertUtils;
 import org.testng.annotations.Test;
 
 public class CheckoutOrderManagementTest extends BaseTest {
+
+    // This class changes account data, so it runs with its own new user
+    @Override
+    protected boolean usesOwnUser() {
+        return true;
+    }
 
     /*1.Block checkout when Terms of Service are not accepted */
     @Test(priority = 1) // TC_CHK_01
     public void checkoutBlockedWithoutTerms() {
         CheckoutOrderManagement cart = prepareCart();
         cart.clickCheckoutWithoutTerms();
-        Assert.assertTrue(cart.isTermsWarningDisplayed());
+        AssertUtils.assertTrue(cart.isTermsWarningDisplayed(), "Terms of service warning is displayed");
     }
      /*2.Open cart only after quantity updates*/
     @Test(priority = 2) // TC_CHK_02
     public void cartOpensAfterQtyUpdates() {
         prepareCart();
         Page page = DriverManager.getPage();
-        Assert.assertTrue(page.url().contains("/cart"));
-        Assert.assertTrue(page.locator(".cart-footer").isVisible());
-        Assert.assertTrue(page.locator("button#checkout").isVisible());
+        AssertUtils.assertTrue(page.url().contains("/cart"), "Shopping cart page is open");
+        AssertUtils.assertTrue(page.locator(".cart-footer").isVisible(), "Cart footer is displayed");
+        AssertUtils.assertTrue(page.locator("button#checkout").isVisible(), "Checkout button is displayed");
     }
      /*3.Accept terms and route tocheckout or guest checkout*/
     @Test(priority = 3) // TC_CHK_03
@@ -34,7 +40,8 @@ public class CheckoutOrderManagementTest extends BaseTest {
         CheckoutOrderManagement cart = prepareCart();
         cart.acceptTermsAndCheckout();
         String url = DriverManager.getPage().url();
-        Assert.assertTrue(url.contains("/onepagecheckout") || url.contains("/checkout"));
+        AssertUtils.assertTrue(url.contains("/onepagecheckout") || url.contains("/checkout"),
+                "Checkout page is open after accepting terms");
     }
      /*4.Autofill guest billing address and advance step*/
     @Test(priority = 4) // TC_CHK_04
@@ -43,7 +50,8 @@ public class CheckoutOrderManagementTest extends BaseTest {
         Page page = DriverManager.getPage();
         fillBilling(page);
         clickAndWaitHidden(page, "#billing-buttons-container input.new-address-next-step-button");
-        Assert.assertFalse(page.locator("#billing-buttons-container input.new-address-next-step-button").isVisible());
+        AssertUtils.assertFalse(page.locator("#billing-buttons-container input.new-address-next-step-button").isVisible(),
+                "Billing step is completed");
     }
     /* 5. Advance shipping address and shipping method steps*/
     @Test(priority = 5) // TC_CHK_05
@@ -51,9 +59,10 @@ public class CheckoutOrderManagementTest extends BaseTest {
         CheckoutOrderManagement cart = prepareCheckout();
         cart.completeAddressAndShippingSteps();
         Page page = DriverManager.getPage();
-        Assert.assertTrue(
+        AssertUtils.assertTrue(
                 page.locator("#payment-method-buttons-container input.payment-method-next-step-button").isVisible()
-                        || page.locator("#confirm-order-buttons-container input.confirm-order-next-step-button").isVisible()
+                        || page.locator("#confirm-order-buttons-container input.confirm-order-next-step-button").isVisible(),
+                "Payment method or confirm order step is displayed"
         );
     }
      /*6.Complete end-to-end order and verify confirmation*/
@@ -62,7 +71,8 @@ public class CheckoutOrderManagementTest extends BaseTest {
         CheckoutOrderManagement cart = prepareCheckout();
         cart.completeAddressAndShippingSteps();
         cart.completePaymentAndConfirm();
-        Assert.assertTrue(cart.getOrderConfirmationMessage().contains("Your order has been successfully processed!"));
+        AssertUtils.assertTrue(cart.getOrderConfirmationMessage().contains("Your order has been successfully processed!"),
+                "Order confirmation message is shown");
     }
      /* 7.Report timeout and validation errors on Billing step*/
     @Test(priority = 7) // TC_CHK_07
@@ -91,9 +101,9 @@ public class CheckoutOrderManagementTest extends BaseTest {
         ).first();
         validationError.waitFor(new Locator.WaitForOptions().setTimeout(5000));
 
-        Assert.assertTrue(
+        AssertUtils.assertTrue(
                 validationError.isVisible(),
-                "Expected a billing validation error message to be displayed."
+                "Billing validation error message is displayed"
         );
     }
 

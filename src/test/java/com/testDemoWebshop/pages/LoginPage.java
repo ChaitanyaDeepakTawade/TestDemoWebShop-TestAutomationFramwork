@@ -36,7 +36,7 @@ public class LoginPage extends BasePage {
 
     public void enterPassword(String value) {
 
-        Log.info("Entering password - " + value);
+        Log.info("Entering password");
 
         elements.enterText(PASSWORD_TEXTBOX, value);
     }

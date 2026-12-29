@@ -7,7 +7,20 @@
         <listener class-name="com.testDemoWebshop.listeners.TestListener"/>
     </listeners>
 
-    <test name="WebShop Tests" thread-count="5"  parallel="classes" verbose="1">
+    <!-- Cross browser: all tests run in Chrome first, then in Edge -->
+    <test name="WebShop Tests - Chrome" thread-count="5" parallel="classes" verbose="1">
+
+        <parameter name="browser" value="chrome"/>
+
+        <packages>
+            <package name="com.testDemoWebshop.tests"/>
+        </packages>
+
+    </test>
+
+    <test name="WebShop Tests - Edge" thread-count="5" parallel="classes" verbose="1">
+
+        <parameter name="browser" value="edge"/>
 
         <packages>
             <package name="com.testDemoWebshop.tests"/>

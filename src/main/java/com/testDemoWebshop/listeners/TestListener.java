@@ -5,6 +5,7 @@ package com.testDemoWebshop.listeners;
  * @author ChaitanyaTawade 
  * @createdDate 07 Dec 2026
  * */
+import com.testDemoWebshop.config.ConfigReader;
 import com.testDemoWebshop.reports.ExtentManager;
 import com.testDemoWebshop.reports.ReportManager;
 import com.testDemoWebshop.utils.Log;
@@ -24,9 +25,6 @@ public class TestListener implements ITestListener,IExecutionListener  {
 
     private static ExtentReports extent;
 
-    private static final ThreadLocal<ExtentTest> test =
-            new ThreadLocal<>();
-
     @Override
     public void onStart(ITestContext context) {
     	
@@ -37,8 +35,7 @@ public class TestListener implements ITestListener,IExecutionListener  {
     public void onTestStart(ITestResult result) {
 
         // Initialize execution folder before Log4j2 is used
-        ExtentTest test = ExtentManager.getInstance()
-                .createTest(result.getMethod().getMethodName());
+        ExtentTest test = createReportTest(result);
 
         ExtentManager.setTest(test);
     }
@@ -47,29 +44,27 @@ public class TestListener implements ITestListener,IExecutionListener  {
     public void onTestSuccess(ITestResult result) {
 
         try {
-            ExtentTest extentTest = test.get();
+            ExtentTest extentTest = ExtentManager.getTest();
 
             if (extentTest != null) {
                 extentTest.pass("Test Passed");
             }
 
         } finally {
-            test.remove();
+            // Test Completed
+            ExtentManager.unload();
         }
-     // Test Completed
-        ExtentManager.unload();
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
 
         try {
-            ExtentTest extentTest = test.get();
+            ExtentTest extentTest = ExtentManager.getTest();
 
             if (extentTest == null) {
-                extentTest = extent.createTest(
-                        result.getMethod().getMethodName()
-                );
+                extentTest = createReportTest(result);
+                ExtentManager.setTest(extentTest);
             }
 
             Throwable error = result.getThrowable();
@@ -83,7 +78,7 @@ public class TestListener implements ITestListener,IExecutionListener  {
 
             // Capture screenshot
             String screenshotPath = ScreenshotUtils.captureScreenshot(
-                    result.getMethod().getMethodName()
+                    result.getMethod().getMethodName() + "_" + getBrowserName(result)
             );
 
             // Attach screenshot
@@ -109,7 +104,7 @@ public class TestListener implements ITestListener,IExecutionListener  {
                     + e.getMessage());
 
         } finally {
-            test.remove();
+            ExtentManager.unload();
         }
     }
 
@@ -117,12 +112,11 @@ public class TestListener implements ITestListener,IExecutionListener  {
     public void onTestSkipped(ITestResult result) {
 
         try {
-            ExtentTest extentTest = test.get();
+            ExtentTest extentTest = ExtentManager.getTest();
 
             if (extentTest == null) {
-                extentTest = extent.createTest(
-                        result.getMethod().getMethodName()
-                );
+                extentTest = createReportTest(result);
+                ExtentManager.setTest(extentTest);
             }
 
             Throwable error = result.getThrowable();
@@ -134,8 +128,28 @@ public class TestListener implements ITestListener,IExecutionListener  {
             }
 
         } finally {
-            test.remove();
+            ExtentManager.unload();
         }
+    }
+
+    // Report entry shows the browser, for example "verifySortBy [edge]".
+    // The category lets you filter the report by browser.
+    private ExtentTest createReportTest(ITestResult result) {
+
+        String browser = getBrowserName(result);
+
+        return ExtentManager.getInstance()
+                .createTest(result.getMethod().getMethodName() + " [" + browser + "]")
+                .assignCategory(browser);
+    }
+
+    // Same rule as BaseTest: testng.xml first, then config.properties
+    private String getBrowserName(ITestResult result) {
+
+        String browser = result.getTestContext().getCurrentXmlTest().getParameter("browser");
+
+        return browser == null || browser.isBlank()
+                ? ConfigReader.getProperty("browser") : browser;
     }
 
     @Override

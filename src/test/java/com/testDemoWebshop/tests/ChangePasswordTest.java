@@ -3,7 +3,7 @@ package com.testDemoWebshop.tests;
 import com.testDemoWebshop.base.BaseTest;
 import com.testDemoWebshop.pages.ChangePasswordPage;
 import com.testDemoWebshop.pages.RegisterPage;
-import org.testng.Assert;
+import com.testDemoWebshop.utils.AssertUtils;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -43,8 +43,8 @@ public class ChangePasswordTest extends BaseTest {
             registerPage.register("Male", "Michael", "Johnson",
                     registeredEmail, OLD_PASSWORD, OLD_PASSWORD);
 
-            Assert.assertTrue(registerPage.getRegistrationSuccessMessage()
-                    .contains("Your registration completed"), "Registration failed");
+            AssertUtils.assertTrue(registerPage.getRegistrationSuccessMessage()
+                    .contains("Your registration completed"), "New user registration is completed");
 
             navigate(BASE_URL + "/customer/changepassword");
             changePasswordPage = new ChangePasswordPage(page);
@@ -53,13 +53,13 @@ public class ChangePasswordTest extends BaseTest {
         @Test(priority = 1)
         public void verifyPasswordCanBeChanged() {
 
-            Assert.assertTrue(changePasswordPage.getHeaderText()
-                    .contains("My account - Change password"));
+            AssertUtils.assertTrue(changePasswordPage.getHeaderText()
+                    .contains("My account - Change password"), "Change password page is open");
 
             changePasswordPage.changePassword(OLD_PASSWORD, NEW_PASSWORD, NEW_PASSWORD);
 
-            Assert.assertTrue(changePasswordPage.getSuccessMessage()
-                    .contains("Password was changed"));
+            AssertUtils.assertTrue(changePasswordPage.getSuccessMessage()
+                    .contains("Password was changed"), "Password change success message is shown");
             changePasswordPage.saveNewPasswordToTestData(NEW_PASSWORD);
 
             // Confirm the new password works
@@ -77,8 +77,8 @@ public class ChangePasswordTest extends BaseTest {
 
             changePasswordPage.changePassword("Wrong@12345", NEW_PASSWORD, NEW_PASSWORD);
 
-            Assert.assertTrue(changePasswordPage.getErrorSummaryMessage()
-                    .contains("Old password doesn't match"));
+            AssertUtils.assertTrue(changePasswordPage.getErrorSummaryMessage()
+                    .contains("Old password doesn't match"), "Wrong old password error is shown");
         }
 
         @Test(priority = 3)
@@ -86,12 +86,12 @@ public class ChangePasswordTest extends BaseTest {
 
             changePasswordPage.clickChangePassword();
 
-            Assert.assertEquals(changePasswordPage.getOldPasswordErrorMessage().trim(),
-                    "Old password is required.");
-            Assert.assertEquals(changePasswordPage.getNewPasswordErrorMessage().trim(),
-                    "New password is required.");
-            Assert.assertEquals(changePasswordPage.getConfirmNewPasswordErrorMessage().trim(),
-                    "Password is required.");
+            AssertUtils.assertEquals(changePasswordPage.getOldPasswordErrorMessage().trim(),
+                    "Old password is required.", "Old password required error");
+            AssertUtils.assertEquals(changePasswordPage.getNewPasswordErrorMessage().trim(),
+                    "New password is required.", "New password required error");
+            AssertUtils.assertEquals(changePasswordPage.getConfirmNewPasswordErrorMessage().trim(),
+                    "Password is required.", "Confirm password required error");
         }
 
         @Test(priority = 4)
@@ -99,8 +99,8 @@ public class ChangePasswordTest extends BaseTest {
 
             changePasswordPage.changePassword(OLD_PASSWORD, "12345", "12345");
 
-            Assert.assertEquals(changePasswordPage.getNewPasswordErrorMessage().trim(),
-                    "The password should have at least 6 characters.");
+            AssertUtils.assertEquals(changePasswordPage.getNewPasswordErrorMessage().trim(),
+                    "The password should have at least 6 characters.", "Short password error");
         }
 
         @Test(priority = 5)
@@ -108,8 +108,8 @@ public class ChangePasswordTest extends BaseTest {
 
             changePasswordPage.changePassword(OLD_PASSWORD, NEW_PASSWORD, "Other@12345");
 
-            Assert.assertEquals(changePasswordPage.getConfirmNewPasswordErrorMessage().trim(),
-                    "The new password and confirmation password do not match.");
+            AssertUtils.assertEquals(changePasswordPage.getConfirmNewPasswordErrorMessage().trim(),
+                    "The new password and confirmation password do not match.", "Password mismatch error");
         }
     }
 
