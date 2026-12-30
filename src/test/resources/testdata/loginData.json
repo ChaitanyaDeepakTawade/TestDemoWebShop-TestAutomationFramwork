@@ -4,7 +4,7 @@
     "password": "%1LP#0a$Q22Flo3p"
   },
   "invalidUser": {
-    "username": "invalid_user",
+    "username": "invalid.user@example.com",
     "password": "wrong_password"
   }
 }

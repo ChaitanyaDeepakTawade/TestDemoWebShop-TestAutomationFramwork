@@ -4,6 +4,7 @@ package com.testDemoWebshop.tests;
  * @author DivyanshGupta
  * @createdDate 22 Dec 2026
  * */
+import com.microsoft.playwright.Locator;
 import com.testDemoWebshop.base.BaseTest;
 import com.testDemoWebshop.pages.CommanSection;
 import com.testDemoWebshop.utils.AssertUtils;
@@ -19,6 +20,7 @@ public class CommonSectionTest extends BaseTest {
 
         commanSection.searchProduct("Book");
         AssertUtils.assertTrue(page.url().contains("/search"), "Search results page is open");
+        page.locator(".product-item").first().waitFor();
         AssertUtils.assertTrue(page.locator(".product-item").count() > 0, "Search results are shown for 'Book'");
     }
 
@@ -29,9 +31,9 @@ public class CommonSectionTest extends BaseTest {
 
         commanSection.searchProduct("xyznonexistentproduct999");
         AssertUtils.assertTrue(page.url().contains("/search"), "Search results page is open");
-        AssertUtils.assertTrue(page.locator(".search-results")
-                        .getByText("No products were found")
-                        .isVisible(),
+        Locator noResultsMessage = page.locator(".search-results").getByText("No products were found");
+        noResultsMessage.waitFor();
+        AssertUtils.assertTrue(noResultsMessage.isVisible(),
                 "'No products were found' message is shown");
     }
 

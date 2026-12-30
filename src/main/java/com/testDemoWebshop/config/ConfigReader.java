@@ -25,15 +25,16 @@ public class ConfigReader {
         }
     }
 
+    // A value given on the command line, for example -Dheadless=true, wins over config.properties
     public static String getProperty(String key) {
-        return properties.getProperty(key);
+        return System.getProperty(key, properties.getProperty(key));
     }
 
     public static int getInt(String key) {
-        return Integer.parseInt(properties.getProperty(key));
+        return Integer.parseInt(getProperty(key));
     }
 
     public static boolean getBoolean(String key) {
-        return Boolean.parseBoolean(properties.getProperty(key));
+        return Boolean.parseBoolean(getProperty(key));
     }
 }

@@ -21,9 +21,13 @@ public class DriverFactory {
 
           Browser browser;
 
+          boolean headless = Boolean.parseBoolean(headLess);
+
+          // A headless browser has no screen to maximize on, so it gets a fixed size
           BrowserType.LaunchOptions options =
                   new BrowserType.LaunchOptions()
-                          .setHeadless(Boolean.parseBoolean(headLess)).setArgs(Arrays.asList("--start-maximized"));
+                          .setHeadless(headless)
+                          .setArgs(Arrays.asList(headless ? "--window-size=1920,1080" : "--start-maximized"));
 
           switch (browserName.toLowerCase()) {
 
