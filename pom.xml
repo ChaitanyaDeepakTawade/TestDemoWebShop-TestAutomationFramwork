@@ -9,6 +9,7 @@
 		<maven.compiler.source>17</maven.compiler.source>
 		<maven.compiler.target>17</maven.compiler.target>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<suiteFile>testng.xml</suiteFile>
 	</properties>
 	<dependencies>
 
@@ -60,14 +61,14 @@
 	<build>
 		<plugins>
 
-			<!-- Runs testng.xml with "mvn test" -->
+			<!-- "mvn test" runs testng.xml. Other suite: mvn test -DsuiteFile=testng-chrome.xml -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<version>3.5.2</version>
 				<configuration>
 					<suiteXmlFiles>
-						<suiteXmlFile>testng.xml</suiteXmlFile>
+						<suiteXmlFile>${suiteFile}</suiteXmlFile>
 					</suiteXmlFiles>
 				</configuration>
 			</plugin>

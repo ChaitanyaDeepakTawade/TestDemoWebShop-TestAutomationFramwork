@@ -15,6 +15,8 @@ import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
 import com.aventstack.extentreports.MediaEntityBuilder;
 
+import java.nio.file.Paths;
+
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 import org.apache.logging.log4j.core.config.Configurator;
@@ -85,10 +87,13 @@ public class TestListener implements ITestListener,IExecutionListener  {
             if (screenshotPath != null) {
 
                 try {
+                	 // Path relative to the report, so the image also opens in Jenkins or on another computer
+                	 String reportImagePath = "screenshots/" + Paths.get(screenshotPath).getFileName();
+
                 	 Log.error(
                             "Screenshot captured at failure",
                             MediaEntityBuilder
-                                    .createScreenCaptureFromPath(screenshotPath)
+                                    .createScreenCaptureFromPath(reportImagePath)
                                     .build()
                     );
 
