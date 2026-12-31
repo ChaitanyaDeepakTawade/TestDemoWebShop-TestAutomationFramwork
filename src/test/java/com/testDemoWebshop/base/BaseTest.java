@@ -23,6 +23,7 @@ import com.testDemoWebshop.driver.DriverManager;
 import com.testDemoWebshop.pages.RegisterPage;
 import com.testDemoWebshop.reports.ReportManager;
 import com.testDemoWebshop.utils.RandomDataCreator;
+import com.testDemoWebshop.utils.WaitUtils;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
@@ -63,7 +64,7 @@ public class BaseTest extends AuthSetup {
 	}
 
 	protected void navigate(String url) {
-	    page.navigate(url);
+	    openPage(page, url);
 	}
 	
 	/**
@@ -114,6 +115,8 @@ public class BaseTest extends AuthSetup {
 			// Create BrowserContext
 			context = DriverManager.getBrowser().newContext(contextOptions);
 
+			context.setDefaultNavigationTimeout(WaitUtils.pageLoadTimeout());
+
 			DriverManager.setBrowserContext(context);
 			
 			// Start Playwright Tracing
@@ -138,7 +141,7 @@ public class BaseTest extends AuthSetup {
 
 			}
 
-			page.navigate(applicationUrl);
+			openPage(page, applicationUrl);
 
 			// Initialize Page Manager
 			pages = new PageManager();
@@ -150,6 +153,10 @@ public class BaseTest extends AuthSetup {
 		} catch (Exception e) {
 
 			log.error("Failed to initialize browser", e);
+
+			// The browser is closed here, so tearDown must not use this context again
+			context = null;
+			page = null;
 
 			DriverFactory.quitDriver();
 
@@ -176,7 +183,7 @@ public class BaseTest extends AuthSetup {
 		try (BrowserContext registerContext = DriverManager.getBrowser().newContext()) {
 
 			Page registrationPage = registerContext.newPage();
-			registrationPage.navigate(ConfigReader.getProperty("url") + "register");
+			openPage(registrationPage, ConfigReader.getProperty("url") + "register");
 
 			RegisterPage registerPage = new RegisterPage(registrationPage);
 			registerPage.register("Male", "Auto", "User", email, password, password);
@@ -198,7 +205,7 @@ public class BaseTest extends AuthSetup {
 	}
 
 	@AfterMethod(alwaysRun = true)
-	public void tearDown(ITestResult result) throws Exception {
+	public void tearDown(ITestResult result) {
 
 		log.info("Closing browser");
 
@@ -226,9 +233,8 @@ public class BaseTest extends AuthSetup {
 
 		} catch (Exception e) {
 
-			log.error("Error while saving Playwright trace", e);
-
-			throw e;
+			// A missing trace must not fail or skip any test
+			log.warn("Playwright trace was not saved: {}", e.getMessage());
 
 		} finally {
 

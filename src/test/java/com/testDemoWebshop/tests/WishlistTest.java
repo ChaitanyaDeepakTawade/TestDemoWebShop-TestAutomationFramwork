@@ -10,6 +10,7 @@ import com.testDemoWebshop.base.BaseTest;
 import com.testDemoWebshop.pages.CommanSection;
 import com.testDemoWebshop.pages.WishlistPage;
 import com.testDemoWebshop.utils.AssertUtils;
+import com.testDemoWebshop.utils.WaitUtils;
 import org.testng.annotations.Test;
 
 public class WishlistTest extends BaseTest {
@@ -91,8 +92,8 @@ public class WishlistTest extends BaseTest {
         AssertUtils.assertTrue(wishlistPage.isProductInWishlist(TEST_PRODUCT), "Product is in wishlist");
 
         wishlistPage.moveProductToCart(TEST_PRODUCT);
-        AssertUtils.assertTrue(page.url().contains("/cart"), "Shopping Cart opens after moving item");
-        AssertUtils.assertTrue(page.locator("table.cart tbody tr", new Page.LocatorOptions().setHasText(TEST_PRODUCT)).count() > 0,
+        AssertUtils.assertTrue(WaitUtils.isUrlContaining(page, "/cart"), "Shopping Cart opens after moving item");
+        AssertUtils.assertTrue(WaitUtils.isVisible(page.locator("table.cart tbody tr", new Page.LocatorOptions().setHasText(TEST_PRODUCT)).first()),
                 "Product is in Shopping Cart");
         AssertUtils.assertEquals(wishlistPage.getHeaderWishlistQty(), "(0)", "Wishlist count should be (0) after moving to cart");
     }
@@ -165,7 +166,7 @@ public class WishlistTest extends BaseTest {
         commanSection.clickWishlist();
 
         wishlistPage.clickAddToCartWithoutSelection();
-        AssertUtils.assertTrue(page.url().contains("/wishlist"), "User should stay on /wishlist when no checkbox is selected");
+        AssertUtils.assertTrue(WaitUtils.isUrlContaining(page, "/wishlist"), "User should stay on /wishlist when no checkbox is selected");
         AssertUtils.assertTrue(wishlistPage.isProductInWishlist(TEST_PRODUCT), "Product should remain in wishlist");
     }
 }

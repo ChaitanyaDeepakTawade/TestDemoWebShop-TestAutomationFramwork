@@ -12,6 +12,7 @@ import com.microsoft.playwright.Locator;
 
 import com.testDemoWebshop.base.BasePage;
 import com.testDemoWebshop.utils.Log;
+import com.testDemoWebshop.utils.WaitUtils;
 
 public class ShoppingCartPage extends BasePage {
 
@@ -74,7 +75,7 @@ public class ShoppingCartPage extends BasePage {
         Log.info("Adding Product To Cart : " + productUrl);
         page.navigate(productUrl);
         elements.click(ADD_TO_CART_BUTTON);
-        SUCCESS_NOTIFICATION.waitFor();
+        WaitUtils.waitForVisible(SUCCESS_NOTIFICATION);
     }
 
 
@@ -108,13 +109,14 @@ public class ShoppingCartPage extends BasePage {
     public int getCartItemCount() {
 
         Log.info("Getting Cart Item Count");
-        return CART_ITEM_ROWS.count();
+        WaitUtils.waitForVisible(ORDER_SUMMARY_CONTENT);
+        return elements.getCount(CART_ITEM_ROWS);
     }
 
     public String getQuantity(String productName) {
 
         Log.info("Getting Quantity of " + productName);
-        return getItemRow(productName).locator(QUANTITY_INPUT).inputValue();
+        return elements.getValue(getItemRow(productName).locator(QUANTITY_INPUT));
     }
 
     public void updateQuantity(String productName, int quantity) {
@@ -122,14 +124,14 @@ public class ShoppingCartPage extends BasePage {
         Log.info("Updating Quantity of " + productName + " to " + quantity);
         elements.enterText(getItemRow(productName).locator(QUANTITY_INPUT),
                 String.valueOf(quantity));
-        page.waitForNavigation(() -> elements.click(UPDATE_CART_BUTTON));
+        elements.clickAndWaitForReload(UPDATE_CART_BUTTON);
     }
 
     public void removeItem(String productName) {
 
         Log.info("Removing Item : " + productName);
         elements.click(getItemRow(productName).locator(REMOVE_CHECKBOX));
-        page.waitForNavigation(() -> elements.click(UPDATE_CART_BUTTON));
+        elements.clickAndWaitForReload(UPDATE_CART_BUTTON);
     }
 
     public String getUnitPrice(String productName) {

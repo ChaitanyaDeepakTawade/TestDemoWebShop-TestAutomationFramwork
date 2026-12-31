@@ -3,11 +3,11 @@ package com.testDemoWebshop.tests;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.SelectOption;
-import com.microsoft.playwright.options.WaitForSelectorState;
 import com.testDemoWebshop.base.BaseTest;
 import com.testDemoWebshop.driver.DriverManager;
 import com.testDemoWebshop.pages.CheckoutOrderManagement;
 import com.testDemoWebshop.utils.AssertUtils;
+import com.testDemoWebshop.utils.WaitUtils;
 import org.testng.annotations.Test;
 
 public class CheckoutOrderManagementTest extends BaseTest {
@@ -60,8 +60,9 @@ public class CheckoutOrderManagementTest extends BaseTest {
         cart.completeAddressAndShippingSteps();
         Page page = DriverManager.getPage();
         AssertUtils.assertTrue(
-                page.locator("#payment-method-buttons-container input.payment-method-next-step-button").isVisible()
-                        || page.locator("#confirm-order-buttons-container input.confirm-order-next-step-button").isVisible(),
+                WaitUtils.isAnyVisible(
+                        page.locator("#payment-method-buttons-container input.payment-method-next-step-button"),
+                        page.locator("#confirm-order-buttons-container input.confirm-order-next-step-button")),
                 "Payment method or confirm order step is displayed"
         );
     }
@@ -99,10 +100,9 @@ public class CheckoutOrderManagementTest extends BaseTest {
         Locator validationError = page.locator(
                 "#opc-billing .field-validation-error, #opc-billing .validation-summary-errors"
         ).first();
-        validationError.waitFor(new Locator.WaitForOptions().setTimeout(5000));
 
         AssertUtils.assertTrue(
-                validationError.isVisible(),
+                WaitUtils.isVisible(validationError),
                 "Billing validation error message is displayed"
         );
     }
@@ -117,15 +117,15 @@ public class CheckoutOrderManagementTest extends BaseTest {
             baseUrl += "/";
         }
 
-        page.navigate(baseUrl + "books");
+        navigate(baseUrl + "books");
         page.locator(".product-item input[value='Add to cart']").first().click();
 
         Locator bar = page.locator("#bar-notification");
-        bar.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(15000));
+        WaitUtils.waitForVisible(bar);
         if (bar.locator(".close").isVisible()) {
             bar.locator(".close").click();
         }
-        bar.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN).setTimeout(15000));
+        WaitUtils.waitForHidden(bar);
 
         CheckoutOrderManagement cart = pages.checkoutOrderManagement;
         cart.openCart();
@@ -165,8 +165,8 @@ public class CheckoutOrderManagementTest extends BaseTest {
 
     private void clickAndWaitHidden(Page page, String selector) {
         Locator btn = page.locator(selector);
-        btn.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
+        WaitUtils.waitForVisible(btn);
         btn.click();
-        btn.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN).setTimeout(15000));
+        WaitUtils.waitForHidden(btn);
     }
 }

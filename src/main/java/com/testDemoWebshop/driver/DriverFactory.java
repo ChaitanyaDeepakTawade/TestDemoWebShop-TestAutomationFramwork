@@ -2,7 +2,11 @@ package com.testDemoWebshop.driver;
 
 import java.util.Arrays;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import com.microsoft.playwright.*;
+import com.testDemoWebshop.exceptions.FrameworkException;
 
 /**
  * Created WebDriver instances based on browser configuration
@@ -12,6 +16,8 @@ import com.microsoft.playwright.*;
 
 
 public class DriverFactory {
+
+    private static final Logger log = LogManager.getLogger(DriverFactory.class);
 
     public static Browser createDriver(String browserName,String headLess) {
   	    Playwright playwright = null;
@@ -67,7 +73,9 @@ public class DriverFactory {
 
             DriverManager.unload();
 
-            throw e;
+            throw new FrameworkException("Could not start browser '" + browserName
+                    + "' (headless=" + headLess + "). Check that it is installed and that"
+                    + " this Windows account is allowed to open it.", e);
         }
     	
       }
@@ -75,21 +83,27 @@ public class DriverFactory {
 
         try {
 
-            if (DriverManager.getBrowserContext() != null) {
-                DriverManager.getBrowserContext().close();
-            }
-
-            if (DriverManager.getBrowser() != null) {
-                DriverManager.getBrowser().close();
-            }
-
-            if (DriverManager.getPlaywright() != null) {
-                DriverManager.getPlaywright().close();
-            }
+            close("browser context", DriverManager.getBrowserContext());
+            close("browser", DriverManager.getBrowser());
+            close("Playwright", DriverManager.getPlaywright());
 
         } finally {
 
             DriverManager.unload();
+        }
+    }
+
+    // One failed close must not keep the others open or hide the real test error
+    private static void close(String name, AutoCloseable resource) {
+
+        if (resource == null) {
+            return;
+        }
+
+        try {
+            resource.close();
+        } catch (Exception e) {
+            log.warn("Could not close {}: {}", name, e.getMessage());
         }
     }
  

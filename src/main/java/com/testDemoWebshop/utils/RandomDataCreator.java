@@ -10,6 +10,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Random;
 
+import com.testDemoWebshop.exceptions.FrameworkException;
+
 public class RandomDataCreator {
 	private static final String PASS_List = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
 	private static final String NAME_List = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -106,8 +108,7 @@ public class RandomDataCreator {
 		try {
 			date = sdf.parse(baseDate);
 		} catch (ParseException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new FrameworkException("Date must be in format " + dateFormat + ", but is: " + baseDate, e);
 		}   // convert String to Date
 
 	    Calendar cal = Calendar.getInstance();

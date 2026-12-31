@@ -13,6 +13,7 @@ import com.testDemoWebshop.model.Enumerations.PriceFilter;
 import com.testDemoWebshop.model.Enumerations.ProductAttribute;
 import com.testDemoWebshop.model.Enumerations.SortOption;
 import com.testDemoWebshop.utils.Log;
+import com.testDemoWebshop.utils.WaitUtils;
 
 /**
  * Page Object - Catalogue Page (product list of a category)
@@ -70,7 +71,7 @@ public class CataloguePage extends BasePage {
 
         Log.info("Sorting Products By : " + option);
         elements.selectByText(SORT_BY_DROPDOWN, option.displayName());
-        page.waitForURL(url -> url.contains("orderby=" + option.urlValue()));
+        WaitUtils.waitForUrlContains(page, "orderby=" + option.urlValue());
         DriverManager.getMyTestData().setSortBy(option);
     }
 
@@ -84,7 +85,7 @@ public class CataloguePage extends BasePage {
 
         Log.info("Selecting Products Per Page : " + pageSize);
         elements.selectByText(PAGE_SIZE_DROPDOWN, String.valueOf(pageSize));
-        page.waitForURL(url -> url.contains("pagesize=" + pageSize));
+        WaitUtils.waitForUrlContains(page, "pagesize=" + pageSize);
         DriverManager.getMyTestData().setPageSize(pageSize);
     }
 
@@ -99,7 +100,7 @@ public class CataloguePage extends BasePage {
         Log.info("Filtering Products By Price : " + filter);
         elements.click(page.locator(
                 ".price-range-selector a[href*='price=" + filter.urlValue() + "']"));
-        page.waitForURL(url -> url.contains("price=" + filter.urlValue()));
+        WaitUtils.waitForUrlContains(page, "price=" + filter.urlValue());
         DriverManager.getMyTestData().setPriceFilter(filter);
     }
 
@@ -112,7 +113,7 @@ public class CataloguePage extends BasePage {
 
         Log.info("Removing Price Filter");
         elements.click(REMOVE_PRICE_FILTER_LINK);
-        page.waitForURL(url -> !url.contains("price="));
+        WaitUtils.waitForUrl(page, url -> !url.contains("price="), "without price filter");
         DriverManager.getMyTestData().setPriceFilter(null);
     }
 
@@ -128,7 +129,7 @@ public class CataloguePage extends BasePage {
 
         Log.info("Opening Catalogue Page : " + nextPage);
         elements.click(NEXT_PAGE_LINK);
-        page.waitForURL(url -> url.contains("pagenumber=" + nextPage));
+        WaitUtils.waitForUrlContains(page, "pagenumber=" + nextPage);
     }
 
     // Product Details

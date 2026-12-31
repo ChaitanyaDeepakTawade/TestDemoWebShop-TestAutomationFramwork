@@ -8,6 +8,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.testDemoWebshop.base.BasePage;
 import com.testDemoWebshop.utils.Log;
+import com.testDemoWebshop.utils.WaitUtils;
 
 public class CommanSection extends BasePage {
     Page page;
@@ -100,7 +101,7 @@ public class CommanSection extends BasePage {
     }
 
     public boolean isSearchBoxVisible() {
-        return SEARCH_TEXTBOX.isVisible() && SEARCH_BUTTON.isVisible();
+        return WaitUtils.isVisible(SEARCH_TEXTBOX) && WaitUtils.isVisible(SEARCH_BUTTON);
     }
 
     // Category Navigation
@@ -141,23 +142,22 @@ public class CommanSection extends BasePage {
     }
 
     public boolean isHomePageDisplayed() {
-        return page.locator(".topic-html-content-header")
-                .getByText("Welcome to our store")
-                .isVisible();
+        return WaitUtils.isVisible(page.locator(".topic-html-content-header")
+                .getByText("Welcome to our store"));
     }
 
     // Added: Side Menu Methods
 
     public boolean isSideCategoryMenuVisible() {
-        return SIDE_CATEGORY_BLOCK.isVisible();
+        return WaitUtils.isVisible(SIDE_CATEGORY_BLOCK);
     }
 
     public boolean isSideManufacturerMenuVisible() {
-        return SIDE_MANUFACTURER_BLOCK.isVisible();
+        return WaitUtils.isVisible(SIDE_MANUFACTURER_BLOCK);
     }
 
     public boolean isSideNewsletterVisible() {
-        return SIDE_NEWSLETTER_BLOCK.isVisible();
+        return WaitUtils.isVisible(SIDE_NEWSLETTER_BLOCK);
     }
 
     public void clickSideCategory(String categoryName) {
@@ -175,10 +175,10 @@ public class CommanSection extends BasePage {
     // Added: Footer Methods
 
     public boolean areAllFooterColumnsVisible() {
-        return FOOTER_INFORMATION_LINKS.count() > 0
-                && FOOTER_CUSTOMER_SERVICE_LINKS.count() > 0
-                && FOOTER_MY_ACCOUNT_LINKS.count() > 0
-                && FOOTER_FOLLOW_US_LINKS.count() > 0;
+        return WaitUtils.isVisible(FOOTER_INFORMATION_LINKS.first())
+                && WaitUtils.isVisible(FOOTER_CUSTOMER_SERVICE_LINKS.first())
+                && WaitUtils.isVisible(FOOTER_MY_ACCOUNT_LINKS.first())
+                && WaitUtils.isVisible(FOOTER_FOLLOW_US_LINKS.first());
     }
 
     public void clickFooterLink(String linkText) {
