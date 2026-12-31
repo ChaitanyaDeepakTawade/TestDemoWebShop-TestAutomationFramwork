@@ -3,7 +3,9 @@
 
 pipeline {
 
-    agent any
+    // Jenkins agent started from your own Windows login.
+    // Edge does not start under the Local System account of the Jenkins service.
+    agent { label 'windows-user' }
 
     tools {
         // Name from Manage Jenkins > Tools > Maven installations

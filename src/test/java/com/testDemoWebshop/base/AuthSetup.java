@@ -5,16 +5,39 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.testng.annotations.BeforeSuite;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.microsoft.playwright.*;
 
 import com.testDemoWebshop.config.ConfigReader;
+import com.testDemoWebshop.exceptions.FrameworkException;
 import com.testDemoWebshop.pages.LoginPage;
 import com.testDemoWebshop.utils.JsonReader;
 
 public class AuthSetup {
+
+    private static final Logger log = LogManager.getLogger(AuthSetup.class);
+
+    /** Opens a page. If the site is slow or the connection drops, it tries one more time. */
+    protected static void openPage(Page page, String url) {
+
+        try {
+            page.navigate(url);
+
+        } catch (PlaywrightException firstError) {
+            log.warn("Page did not open, trying again: {}", url);
+
+            try {
+                page.navigate(url);
+
+            } catch (PlaywrightException secondError) {
+                throw new FrameworkException("Page did not open after 2 tries: " + url, secondError);
+            }
+        }
+    }
 
     @BeforeSuite(alwaysRun = true)
     public void setupAuthentication() throws Exception {
@@ -41,7 +64,7 @@ public class AuthSetup {
                     Page page = context.newPage();
 
                     // Navigate to login page
-                    page.navigate(ConfigReader.getProperty("loginUrl"));
+                    openPage(page, ConfigReader.getProperty("loginUrl"));
 
                     // Read login credentials
                     JsonNode data = JsonReader.readJson("loginData.json");
@@ -58,9 +81,13 @@ public class AuthSetup {
                     loginPage.login(username, password);
 
                     // Verify successful login
-                    page.waitForURL(
-                            ConfigReader.getProperty("dashboard.url")
-                    );
+                    try {
+                        page.waitForURL(ConfigReader.getProperty("dashboard.url"));
+
+                    } catch (TimeoutError e) {
+                        throw new FrameworkException("Login failed for user " + username
+                                + ". Check validUser in loginData.json", e);
+                    }
 
                     // Save authentication state
                     context.storageState(

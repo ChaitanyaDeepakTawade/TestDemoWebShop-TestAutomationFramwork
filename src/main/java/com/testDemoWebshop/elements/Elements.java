@@ -6,14 +6,18 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.MouseButton;
 import com.microsoft.playwright.options.SelectOption;
+import com.microsoft.playwright.options.LoadState;
 import com.microsoft.playwright.options.WaitForSelectorState;
+import com.microsoft.playwright.options.WaitUntilState;
 import com.testDemoWebshop.exceptions.ElementActionException;
+import com.testDemoWebshop.utils.WaitUtils;
 
 /**
  * Reusable Playwright actions with centralised logging and exception handling.
@@ -25,7 +29,7 @@ import com.testDemoWebshop.exceptions.ElementActionException;
  */
 public class Elements {
 
-    private static final Logger LOGGER = Logger.getLogger(Elements.class.getName());
+    private static final Logger LOGGER = LogManager.getLogger(Elements.class);
 
     private final Page page;
 
@@ -51,7 +55,7 @@ public class Elements {
             throw new ElementActionException("Cannot " + action + ": target is null");
         }
         try {
-            LOGGER.fine(() -> "Performing '" + action + "' on " + target);
+            LOGGER.debug("Performing '{}' on {}", action, target);
             return operation.get();
         } catch (TimeoutError e) {
             throw failure("Timed out trying to " + action + " on " + target, e);
@@ -61,7 +65,7 @@ public class Elements {
     }
 
     private ElementActionException failure(String message, Throwable cause) {
-        LOGGER.log(Level.SEVERE, message, cause);
+        LOGGER.error(message, cause);
         return new ElementActionException(message, cause);
     }
 
@@ -70,25 +74,34 @@ public class Elements {
     // ==================================================
 
     public void waitForVisible(Locator locator) {
-        execute("wait for visible", locator, () -> locator.waitFor());
+        execute("wait for visible", locator, () -> WaitUtils.waitForVisible(locator));
     }
 
     public void waitForHidden(Locator locator) {
-        execute("wait for hidden", locator, () -> locator.waitFor(
-                new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)));
+        execute("wait for hidden", locator, () -> WaitUtils.waitForHidden(locator));
     }
 
     public void waitForAttached(Locator locator) {
-        execute("wait for attached", locator, () -> locator.waitFor(
-                new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED)));
+        execute("wait for attached", locator, () -> WaitUtils.waitForAttached(locator));
     }
 
     // ==================================================
     // CLICK ACTIONS
     // ==================================================
 
+    /** If the click opens another page, also waits until that page can be read. */
     public void click(Locator locator) {
-        execute("click", locator, () -> locator.click());
+        execute("click", locator, () -> {
+            locator.click();
+            page.waitForLoadState(LoadState.DOMCONTENTLOADED);
+        });
+    }
+
+    /** For buttons that always reload the page, even when the URL stays the same. */
+    public void clickAndWaitForReload(Locator locator) {
+        execute("click and wait for page reload", locator, () -> page.waitForNavigation(
+                new Page.WaitForNavigationOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED),
+                () -> locator.click()));
     }
 
     public void doubleClick(Locator locator) {
@@ -375,7 +388,7 @@ public class Elements {
                                 .setState(WaitForSelectorState.VISIBLE));
                 return true;
             } catch (TimeoutError e) {
-                LOGGER.warning("Text '" + text + "' did not appear in " + locator);
+                LOGGER.warn("Text '" + text + "' did not appear in " + locator);
                 return false;
             }
         });

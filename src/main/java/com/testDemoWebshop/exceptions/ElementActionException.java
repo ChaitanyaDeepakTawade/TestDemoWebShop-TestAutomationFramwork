@@ -5,7 +5,7 @@ package com.testDemoWebshop.exceptions;
  *
  * @author ChaitanyaTawade
  */
-public class ElementActionException extends RuntimeException {
+public class ElementActionException extends FrameworkException {
 
     private static final long serialVersionUID = 1L;
 

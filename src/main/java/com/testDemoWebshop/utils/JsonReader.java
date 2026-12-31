@@ -7,7 +7,9 @@ package com.testDemoWebshop.utils;
  * */
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.testDemoWebshop.exceptions.FrameworkException;
 
+import java.io.IOException;
 import java.io.InputStream;
 
 public class JsonReader {
@@ -20,14 +22,14 @@ public class JsonReader {
                 .getResourceAsStream("testdata/" + fileName)) {
         	
             if (input == null) {
-                throw new RuntimeException(
+                throw new FrameworkException(
                         "Test data file not found: " + fileName);
             }
 
             return mapper.readTree(input);
 
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to read JSON data", e);
+        } catch (IOException e) {
+            throw new FrameworkException("Test data file is not valid JSON: " + fileName, e);
         }
     }
 }

@@ -4,6 +4,7 @@ import com.testDemoWebshop.base.BaseTest;
 import com.testDemoWebshop.pages.ChangePasswordPage;
 import com.testDemoWebshop.pages.RegisterPage;
 import com.testDemoWebshop.utils.AssertUtils;
+import com.testDemoWebshop.utils.WaitUtils;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -69,7 +70,8 @@ public class ChangePasswordTest extends BaseTest {
             page.locator("#Password").fill(NEW_PASSWORD);
             page.locator("input.login-button").click();
 
-            page.locator(".header-links a[href='/logout']").waitFor();
+            AssertUtils.assertTrue(WaitUtils.isVisible(page.locator(".header-links a[href='/logout']")),
+                    "User can log in with the new password");
         }
 
         @Test(priority = 2)

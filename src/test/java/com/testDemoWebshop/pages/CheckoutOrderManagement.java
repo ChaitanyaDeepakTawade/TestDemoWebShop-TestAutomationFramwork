@@ -2,8 +2,10 @@ package com.testDemoWebshop.pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
-import com.microsoft.playwright.options.WaitForSelectorState;
 import com.testDemoWebshop.base.BasePage;
+import com.testDemoWebshop.exceptions.FrameworkException;
+import com.testDemoWebshop.utils.Log;
+import com.testDemoWebshop.utils.WaitUtils;
 
 public class CheckoutOrderManagement extends BasePage {
 
@@ -65,51 +67,47 @@ public class CheckoutOrderManagement extends BasePage {
     }
 
     public void openCart() {
-        page.waitForFunction(
-                "() => { const el = document.querySelector('#topcartlink .cart-qty'); return el && !el.textContent.includes('(0)'); }"
-        );
+        // The header count changes from (0) after the product is added
+        WaitUtils.waitForHidden(page.locator("#topcartlink .cart-qty")
+                .filter(new Locator.FilterOptions().setHasText("(0)")));
 
-        cartLink.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
-        cartLink.click();
-        page.waitForURL("**/cart");
-        cartFooter.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
-        cartTotals.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
-        checkoutButton.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
+        WaitUtils.waitForVisible(cartLink);
+        elements.click(cartLink);
+        WaitUtils.waitForUrl(page, url -> url.endsWith("/cart"), "/cart");
+        WaitUtils.waitForVisible(cartFooter);
+        WaitUtils.waitForVisible(cartTotals);
+        WaitUtils.waitForVisible(checkoutButton);
     }
 
     public void acceptTermsAndCheckout() {
-        termsCheckbox.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
+        WaitUtils.waitForVisible(termsCheckbox);
         if (!termsCheckbox.isChecked()) {
             termsCheckbox.check();
         }
-        checkoutButton.click();
+        elements.click(checkoutButton);
 
-        page.waitForURL(url -> url.contains("/onepagecheckout") || url.contains("/checkout") || url.contains("/login"));
+        WaitUtils.waitForUrl(page, url -> url.contains("checkout") || url.contains("/login"), "checkout or login page");
 
         if (page.url().contains("/login") && guestCheckoutButton.count() > 0 && guestCheckoutButton.first().isVisible()) {
-            guestCheckoutButton.first().click();
-            page.waitForURL(url -> url.contains("/onepagecheckout") || url.contains("/checkout"));
+            elements.click(guestCheckoutButton.first());
+            WaitUtils.waitForUrlContains(page, "/onepagecheckout");
         }
+
+        // Checkout is ready when its first step is shown
+        WaitUtils.waitForVisible(billingContinueBtn);
     }
 
     public void clickCheckoutWithoutTerms() {
-        termsCheckbox.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
+        WaitUtils.waitForVisible(termsCheckbox);
         if (termsCheckbox.isChecked()) {
             termsCheckbox.uncheck();
         }
-        checkoutButton.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
-        checkoutButton.click();
+        WaitUtils.waitForVisible(checkoutButton);
+        elements.click(checkoutButton);
     }
 
     public boolean isTermsWarningDisplayed() {
-        try {
-            termsWarningBox.waitFor(new Locator.WaitForOptions()
-                    .setState(WaitForSelectorState.VISIBLE)
-                    .setTimeout(10000));
-            return termsWarningBox.isVisible();
-        } catch (Exception e) {
-            return false;
-        }
+        return WaitUtils.isVisible(termsWarningBox);
     }
 
     public void completeAddressAndShippingSteps() {
@@ -123,17 +121,13 @@ public class CheckoutOrderManagement extends BasePage {
         advanceStep(paymentMethodContinueBtn, "Payment Method");
         advanceStep(paymentInfoContinueBtn, "Payment Info");
 
-        confirmOrderBtn.waitFor(new Locator.WaitForOptions()
-                .setState(WaitForSelectorState.VISIBLE)
-                .setTimeout(30000));
-        confirmOrderBtn.click();
+        WaitUtils.waitForVisible(confirmOrderBtn);
+        elements.click(confirmOrderBtn);
     }
 
     public String getOrderConfirmationMessage() {
-        orderConfirmationHeading.waitFor(new Locator.WaitForOptions()
-                .setState(WaitForSelectorState.VISIBLE)
-                .setTimeout(30000));
-        return orderConfirmationHeading.innerText().trim();
+        WaitUtils.waitForVisible(orderConfirmationHeading);
+        return elements.getText(orderConfirmationHeading).trim();
     }
 
     private void fillGuestBillingAddressIfNeeded() {
@@ -177,36 +171,35 @@ public class CheckoutOrderManagement extends BasePage {
     }
 
     private void advanceStep(Locator continueBtn, String stepName) {
-        long deadline = System.currentTimeMillis() + 25000;
-        while (System.currentTimeMillis() < deadline) {
+
+        // The next step is loaded in the background, so wait for its button or for the last step
+        Locator nextButton = WaitUtils.anyVisible(continueBtn, confirmOrderBtn);
+
+        for (int attempt = 1; attempt <= 2 && WaitUtils.isVisible(nextButton); attempt++) {
+
             if (confirmOrderBtn.isVisible()) {
                 return;
             }
-            if (continueBtn.isVisible()) {
-                if (stepName.equals("Billing")) {
-                    fillGuestBillingAddressIfNeeded();
-                }
-                continueBtn.click();
-                try {
-                    continueBtn.waitFor(new Locator.WaitForOptions()
-                            .setState(WaitForSelectorState.HIDDEN)
-                            .setTimeout(8000));
-                    return;
-                } catch (Exception ignored) {
-                    // Retry if validation or AJAX step transition is still running
-                }
+
+            if (stepName.equals("Billing")) {
+                fillGuestBillingAddressIfNeeded();
             }
-            page.waitForTimeout(400);
+
+            elements.click(continueBtn);
+
+            if (WaitUtils.isHidden(continueBtn)) {
+                return;
+            }
+
+            Log.info("Checkout step did not finish: " + stepName + " (try " + attempt + ")");
         }
 
-        String validationErrors = "";
-        try {
-            validationErrors = page.locator("#opc-billing .field-validation-error, #opc-billing .validation-summary-errors")
-                    .allInnerTexts().toString();
-        } catch (Exception ignored) {
-        }
-        throw new IllegalStateException(
-                "Timed out advancing one-page checkout step: " + stepName + " | errors: " + validationErrors
-        );
+        throw new FrameworkException("Checkout stopped at step: " + stepName
+                + " | Validation errors: " + getValidationErrors());
+    }
+
+    private String getValidationErrors() {
+        return page.locator("#opc-billing .field-validation-error, #opc-billing .validation-summary-errors")
+                .allInnerTexts().toString();
     }
 }

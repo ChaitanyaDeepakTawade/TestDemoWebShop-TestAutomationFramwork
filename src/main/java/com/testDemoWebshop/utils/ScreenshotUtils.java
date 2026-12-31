@@ -58,8 +58,7 @@ public class ScreenshotUtils {
 
         } catch (RuntimeException e) {
 
-            System.err.println(
-                    "Screenshot capture failed: " + e.getMessage());
+            Log.warn("Screenshot capture failed: " + e.getMessage());
 
             return null;
         }
